@@ -1,0 +1,9 @@
+.env
+vendor/
+node_modules/
+build/
+.dart_tool/
+.idea/
+.vscode/
+google-services.json
+*.log
