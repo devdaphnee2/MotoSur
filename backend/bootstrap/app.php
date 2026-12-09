@@ -9,6 +9,9 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use App\Http\Responses\ApiResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Spatie\Permission\Exceptions\UnauthorizedException as PermissionUnauthorizedException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //
+        $middleware->alias([
+        'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+        'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+        'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+       ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
     $exceptions->shouldRenderJsonWhen(fn (Request $r, Throwable $e) => $r->is('api/*') || $r->expectsJson());
@@ -31,4 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $r->is('api/*') ? ApiResponse::error('Accès refusé.', 403) : null);
     $exceptions->render(fn (NotFoundHttpException $e, Request $r) =>
         $r->is('api/*') ? ApiResponse::error('Ressource introuvable.', 404) : null);
+    $exceptions->render(fn (PermissionUnauthorizedException $e, Request $r) =>
+    $r->is('api/*') ? ApiResponse::error('Accès refusé.', 403) : null);
+    $exceptions->render(fn (ThrottleRequestsException $e, Request $r) =>
+         $r->is('api/*') ? ApiResponse::error('Trop de requêtes. Réessayez plus tard.', 429, ['code' => 'THROTTLED']) : null);
 })->create();
