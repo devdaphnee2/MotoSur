@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The INTERNET permission is required for development. Specifically,
-         the Flutter tool needs it to communicate with the running application
-         to allow setting breakpoints, to provide hot reload, etc.
-    -->
+    <!-- Autorise l'accès à internet (nécessaire pour appeler l'API). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Autorise le HTTP non chiffré, SEULEMENT dans les versions "debug".
+         Quand l'API sera en HTTPS, on pourra retirer cette ligne. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
