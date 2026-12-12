@@ -1,0 +1,54 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 40px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 48px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #fff;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+}
+
+.card.ok {
+  border-color: #68d391;
+  background: #f0fff4;
+}
+
+.card.error {
+  border-color: #fc8181;
+  background: #fff5f5;
+}
+
+.icon {
+  font-size: 2.5rem;
+}
+
+.message {
+  font-size: 1rem;
+  color: #2d3748;
+  margin: 0;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: #718096;
+  margin: 0;
+}
+
+.hint code {
+  background: #edf2f7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+}

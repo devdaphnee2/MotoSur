@@ -1,0 +1,197 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API MotoSûr",
+        "description": "API REST de la plateforme MotoSûr",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/auth/register": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Créer un compte client ou conducteur",
+                "operationId": "c7bb21a0d87049e161b8e4c9b0d909f2",
+                "responses": {
+                    "201": {
+                        "description": "Compte créé, OTP envoyé"
+                    },
+                    "422": {
+                        "description": "Données invalides"
+                    }
+                }
+            }
+        },
+        "/api/auth/otp/send": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Envoyer ou renvoyer un OTP (simulé)",
+                "operationId": "6f5547a4fca921877597ce2d3d1b2a23",
+                "responses": {
+                    "200": {
+                        "description": "Réponse neutre"
+                    }
+                }
+            }
+        },
+        "/api/auth/otp/verify": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Vérifier le téléphone avec le code reçu",
+                "operationId": "f9900b8119957ededae3be87ddd76552",
+                "responses": {
+                    "200": {
+                        "description": "Téléphone vérifié, jeton renvoyé"
+                    },
+                    "422": {
+                        "description": "Code invalide ou expiré"
+                    }
+                }
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Connexion par téléphone ou e-mail",
+                "operationId": "dd51a484b7fa0f97c7680fdbde14cf5f",
+                "responses": {
+                    "200": {
+                        "description": "Connexion réussie"
+                    },
+                    "401": {
+                        "description": "Identifiants incorrects"
+                    },
+                    "403": {
+                        "description": "Compte non vérifié ou suspendu"
+                    }
+                }
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Déconnexion (révoque le jeton)",
+                "operationId": "df9bdc6c7a6d9f20b983526b2ec0f698",
+                "responses": {
+                    "200": {
+                        "description": "Déconnecté"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/password/reset": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Réinitialiser le mot de passe avec un OTP",
+                "operationId": "33a81f7550a4e62122aa32f1d893a623",
+                "responses": {
+                    "200": {
+                        "description": "Mot de passe modifié"
+                    }
+                }
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Profil"
+                ],
+                "summary": "Profil, rôles et permissions",
+                "operationId": "8367feff40ba10e43187792cad3132c1",
+                "responses": {
+                    "200": {
+                        "description": "Profil de l’utilisateur connecté"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Profil"
+                ],
+                "summary": "Modifier son profil",
+                "operationId": "b5a3f66733a2e634a01f80e4c1c06a57",
+                "responses": {
+                    "200": {
+                        "description": "Profil modifié"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/health": {
+            "get": {
+                "tags": [
+                    "Système"
+                ],
+                "summary": "Vérifie que l'API répond",
+                "operationId": "86f59596b50693fd899d11bc931d8060",
+                "responses": {
+                    "200": {
+                        "description": "API disponible"
+                    }
+                }
+            }
+        },
+        "/api/regions": {
+            "get": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Liste des dix régions",
+                "operationId": "55a86a3e6cad996799d0f7eb926559e1",
+                "responses": {
+                    "200": {
+                        "description": "Liste des régions"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentification",
+            "description": "Authentification"
+        },
+        {
+            "name": "Profil",
+            "description": "Profil"
+        },
+        {
+            "name": "Système",
+            "description": "Système"
+        }
+    ]
+}
