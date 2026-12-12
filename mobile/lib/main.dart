@@ -5,6 +5,7 @@ import 'package:motosur/core/network/api_client.dart';
 import 'package:motosur/core/router/app_router.dart';
 import 'package:motosur/core/storage/token_storage.dart';
 import 'package:motosur/core/theme/app_theme.dart';
+import 'package:motosur/shared/widgets/offline_banner.dart';
 
 /// Point d'entrée : Flutter démarre l'application ici.
 void main() {
@@ -39,6 +40,10 @@ class MotoSurApp extends StatelessWidget {
         debugShowCheckedModeBanner: false, // enlève le bandeau "DEBUG"
         theme: AppTheme.light, // le thème aux couleurs de la charte
         routerConfig: AppRouter.router, // la carte de navigation
+        // builder entoure TOUS les écrans : c'est ici qu'on place la bannière
+        // hors connexion, pour qu'elle apparaisse partout automatiquement.
+        builder: (context, child) =>
+            OfflineBanner(child: child ?? const SizedBox.shrink()),
       ),
     );
   }
