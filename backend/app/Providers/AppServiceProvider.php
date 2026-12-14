@@ -7,6 +7,7 @@ use App\Services\Otp\OtpSender;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Schema::defaultStringLength(191);
+
         RateLimiter::for('login', fn (Request $r) =>
             Limit::perMinute(5)->by(strtolower((string) $r->input('login')) . '|' . $r->ip()));
 
