@@ -5,6 +5,8 @@ import 'package:motosur/core/network/api_client.dart';
 import 'package:motosur/core/router/app_router.dart';
 import 'package:motosur/core/storage/token_storage.dart';
 import 'package:motosur/core/theme/app_theme.dart';
+import 'package:motosur/features/auth/data/auth_repository.dart';
+import 'package:motosur/features/auth/providers/auth_provider.dart';
 import 'package:motosur/shared/widgets/offline_banner.dart';
 
 /// Point d'entrée : Flutter démarre l'application ici.
@@ -20,28 +22,43 @@ class MotoSurApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // MultiProvider "met à disposition" des objets partagés : n'importe quel
-    // écran pourra les récupérer avec context.read<...>().
+    // écran pourra les récupérer avec context.read<...>() ou context.watch<...>().
+    // L'ORDRE COMPTE : chaque objet peut utiliser ceux qui sont au-dessus.
     return MultiProvider(
       providers: [
-        // 1) Le coffre du jeton, créé une seule fois pour toute l'application.
+        // 1) Le coffre du jeton.
         Provider<TokenStorage>(create: (_) => TokenStorage()),
 
-        // 2) Le client HTTP. Il a besoin du coffre ci-dessus : on le
-        //    récupère avec context.read, c'est pourquoi l'ordre compte.
+        // 2) Le client HTTP (utilise le coffre).
         Provider<ApiClient>(
           create: (context) =>
               ApiClient(tokenStorage: context.read<TokenStorage>()),
         ),
+
+        // 3) Le dépôt d'authentification (utilise le client et le coffre).
+        Provider<AuthRepository>(
+          create: (context) => AuthRepository(
+            api: context.read<ApiClient>(),
+            tokenStorage: context.read<TokenStorage>(),
+          ),
+        ),
+
+        // 4) L'état de connexion. ChangeNotifierProvider (et non Provider)
+        //    car cet objet PRÉVIENT les écrans quand il change.
+        //    Les ".." lancent restoreSession() dès la création : l'application
+        //    vérifie le jeton conservé dès son démarrage.
+        ChangeNotifierProvider<AuthProvider>(
+          create: (context) =>
+              AuthProvider(repository: context.read<AuthRepository>())
+                ..restoreSession(),
+        ),
       ],
-      // MaterialApp.router = une application Material dont la navigation
-      // est gérée par go_router (notre AppRouter).
       child: MaterialApp.router(
         title: 'MotoSûr',
-        debugShowCheckedModeBanner: false, // enlève le bandeau "DEBUG"
-        theme: AppTheme.light, // le thème aux couleurs de la charte
-        routerConfig: AppRouter.router, // la carte de navigation
-        // builder entoure TOUS les écrans : c'est ici qu'on place la bannière
-        // hors connexion, pour qu'elle apparaisse partout automatiquement.
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        routerConfig: AppRouter.router,
+        // La bannière "hors connexion" entoure tous les écrans.
         builder: (context, child) =>
             OfflineBanner(child: child ?? const SizedBox.shrink()),
       ),
