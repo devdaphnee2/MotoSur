@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -14,15 +15,13 @@ void main() {
   runApp(const MotoSurApp());
 }
 
-/// La racine de l'application : elle assemble les "services" communs,
-/// le thème et le routeur.
+/// La racine de l'application : elle met à disposition les "services"
+/// communs. L'affichage est dans _MotoSurView, plus bas.
 class MotoSurApp extends StatelessWidget {
   const MotoSurApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // MultiProvider "met à disposition" des objets partagés : n'importe quel
-    // écran pourra les récupérer avec context.read<...>() ou context.watch<...>().
     // L'ORDRE COMPTE : chaque objet peut utiliser ceux qui sont au-dessus.
     return MultiProvider(
       providers: [
@@ -43,25 +42,50 @@ class MotoSurApp extends StatelessWidget {
           ),
         ),
 
-        // 4) L'état de connexion. ChangeNotifierProvider (et non Provider)
-        //    car cet objet PRÉVIENT les écrans quand il change.
-        //    Les ".." lancent restoreSession() dès la création : l'application
-        //    vérifie le jeton conservé dès son démarrage.
+        // 4) L'état de connexion. Les ".." lancent restoreSession() dès la
+        //    création : on vérifie le jeton conservé au démarrage.
         ChangeNotifierProvider<AuthProvider>(
           create: (context) =>
               AuthProvider(repository: context.read<AuthRepository>())
                 ..restoreSession(),
         ),
       ],
-      child: MaterialApp.router(
-        title: 'MotoSûr',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        routerConfig: AppRouter.router,
-        // La bannière "hors connexion" entoure tous les écrans.
-        builder: (context, child) =>
-            OfflineBanner(child: child ?? const SizedBox.shrink()),
-      ),
+      child: const _MotoSurView(),
+    );
+  }
+}
+
+/// L'application visible. C'est un StatefulWidget pour une raison précise :
+/// le routeur doit être créé UNE SEULE FOIS. S'il était créé dans build(),
+/// il serait reconstruit à chaque changement et l'application reviendrait
+/// sans cesse à son écran de départ.
+class _MotoSurView extends StatefulWidget {
+  const _MotoSurView();
+
+  @override
+  State<_MotoSurView> createState() => _MotoSurViewState();
+}
+
+class _MotoSurViewState extends State<_MotoSurView> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    // Le routeur reçoit l'AuthProvider pour réagir à la connexion.
+    _router = AppRouter.create(context.read<AuthProvider>());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'MotoSûr',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      routerConfig: _router,
+      // La bannière "hors connexion" entoure tous les écrans.
+      builder: (context, child) =>
+          OfflineBanner(child: child ?? const SizedBox.shrink()),
     );
   }
 }
