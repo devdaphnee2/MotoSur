@@ -126,6 +126,16 @@ class ApiException implements Exception {
     final code = errors?['code'];
     return code is String ? code : null;
   }
+
+    /// Premier message d'erreur de validation pour un champ précis.
+  /// Exemple : fieldError('phone') renvoie "Ce numéro est déjà utilisé."
+  /// Renvoie null si Laravel n'a rien signalé pour ce champ.
+  String? fieldError(String field) {
+    final value = errors?[field];
+    if (value is List && value.isNotEmpty) return value.first.toString();
+    if (value is String) return value;
+    return null;
+  }
 }
 
 
