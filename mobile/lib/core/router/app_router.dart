@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:motosur/features/auth/presentation/login_screen.dart';
+import 'package:motosur/features/auth/presentation/otp_screen.dart';
+import 'package:motosur/features/auth/presentation/register_screen.dart';
 import 'package:motosur/features/auth/providers/auth_provider.dart';
 import 'package:motosur/features/health/presentation/health_screen.dart';
 
@@ -28,9 +30,8 @@ class AppRouter {
     return GoRouter(
       initialLocation: splash,
 
-      // refreshListenable : à chaque notifyListeners() de l'AuthProvider
-      // (connexion, déconnexion...), le routeur ré-exécute "redirect"
-      // ci-dessous et change d'écran tout seul.
+      // À chaque notifyListeners() de l'AuthProvider (connexion,
+      // déconnexion...), le routeur ré-exécute "redirect" et change d'écran.
       refreshListenable: auth,
 
       // redirect décide, pour CHAQUE navigation, s'il faut dévier vers
@@ -67,6 +68,14 @@ class AppRouter {
         GoRoute(
           path: login,
           builder: (context, state) => const LoginScreen(),
+        ),
+        GoRoute(
+          path: register,
+          builder: (context, state) => const RegisterScreen(),
+        ),
+        GoRoute(
+          path: verifyOtp,
+          builder: (context, state) => const OtpScreen(),
         ),
         // Provisoire : l'écran de test fait office d'accueil, en attendant
         // la coquille du client (Accueil, Courses, Historique, Paramètres).
