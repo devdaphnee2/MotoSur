@@ -21,27 +21,20 @@ class _LoginScreenState extends State<LoginScreen> {
   // champ en rouge sans afficher de texte ni réserver de place.
   static const _hiddenErrorStyle = TextStyle(fontSize: 0, height: 0);
 
-  // La clé du formulaire : elle permet de lancer la validation des champs.
   final _formKey = GlobalKey<FormState>();
-
-  // Les contrôleurs lisent ce que l'utilisateur a tapé.
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _loading = false; // vrai pendant l'appel à l'API
   bool _hidePassword = true; // masque ou affiche le mot de passe
 
-  // --- Les trois sortes d'erreurs venant du SERVEUR ---
-
-  // 1) Erreur propre à UN champ (ex. validation Laravel sur le téléphone).
+  // Erreurs du SERVEUR :
+  // 1) propre à un champ (validation Laravel)
   String? _phoneError;
   String? _passwordError;
-
-  // 2) Identifiants incorrects : concerne les DEUX champs à la fois.
-  //    Les deux deviennent rouges, le message n'est écrit qu'une fois.
+  // 2) identifiants incorrects : concerne les DEUX champs à la fois
   String? _credentialsError;
-
-  // 3) Erreur qui ne concerne aucun champ (réseau coupé, compte suspendu...).
+  // 3) aucune relation avec un champ (réseau coupé, compte suspendu...)
   String? _generalError;
 
   @override
@@ -49,6 +42,13 @@ class _LoginScreenState extends State<LoginScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  /// Message temporaire en bas de l'écran pour les fonctions à venir.
+  void _comingSoon(String feature) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$feature : bientôt disponible.')),
+    );
   }
 
   /// Décide où afficher une erreur du serveur.
@@ -78,7 +78,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.read<AuthProvider>();
     final phone = _phoneController.text.replaceAll(' ', '');
 
-    // On efface toutes les erreurs de la tentative précédente.
     setState(() {
       _loading = true;
       _phoneError = null;
@@ -121,38 +120,46 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 32),
-                const Text(
-                  'MotoSûr',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
+                // --- Logo de l'application ---
+                Center(
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    height: 120,
+                    // Si le fichier est introuvable, on affiche un pictogramme
+                    // au lieu de faire planter l'écran.
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.two_wheeler,
+                      size: 72,
+                      color: AppColors.orange,
+                    ),
                   ),
                 ),
-                const Text(
-                  'Roulez en confiance.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
+
                 const Text(
                   'Connexion',
+                  textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 4),
+                const Text(
+                  'Connectez-vous à votre compte',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 24),
 
-                // Numéro de téléphone
+                // --- Numéro de téléphone ---
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
-                  // On n'autorise que chiffres, espaces et "+".
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
                   ],
@@ -169,6 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     labelText: 'Numéro de téléphone',
                     hintText: '6 XX XX XX XX',
+                    prefixIcon: const Icon(Icons.phone_outlined),
                     prefixText: '+237 ',
                     // Son erreur à lui, sinon un message INVISIBLE (un espace)
                     // qui met le champ en rouge quand les identifiants sont
@@ -190,7 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Mot de passe
+                // --- Mot de passe ---
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _hidePassword,
@@ -207,8 +215,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                   decoration: InputDecoration(
                     labelText: 'Mot de passe',
-                    // C'est ICI que s'affiche le message "Identifiants
-                    // incorrects." : une seule fois, sous le dernier champ.
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    // C'est ICI que s'affiche "Identifiants incorrects." :
+                    // une seule fois, sous le dernier champ.
                     errorText: _passwordError ?? _credentialsError,
                     suffixIcon: IconButton(
                       tooltip: _hidePassword ? 'Afficher' : 'Masquer',
@@ -223,7 +232,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ? 'Entrez votre mot de passe.'
                       : null,
                 ),
-                const SizedBox(height: 16),
+
+                // --- Mot de passe oublié (à brancher plus tard) ---
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => _comingSoon('Mot de passe oublié'),
+                    child: const Text('Mot de passe oublié ?'),
+                  ),
+                ),
 
                 // Erreur générale : juste au-dessus du bouton.
                 if (_generalError != null) ...[
@@ -235,25 +252,67 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 12),
                 ],
 
-                // Bouton : désactivé et remplacé par un cercle pendant l'appel.
+                // --- Bouton principal (orange, défini dans le thème) ---
                 FilledButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
                       ? const SizedBox(
                           height: 22,
                           width: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text('Se connecter'),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
+                // --- Séparateur "ou" ---
+                const Row(
+                  children: [
+                    Expanded(child: Divider()),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'ou',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                    Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // --- Google (fonctionnalité prévue plus tard) ---
+                OutlinedButton(
+                  onPressed: _loading
+                      ? null
+                      : () => _comingSoon('Connexion avec Google'),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'G',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.info,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Text('Continuer avec Google'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // --- Création de compte ---
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text('Pas de compte ?'),
                     TextButton(
-                      // L'écran d'inscription sera créé à l'étape suivante.
                       onPressed: () => context.go(AppRouter.register),
                       child: const Text('Créer un compte'),
                     ),

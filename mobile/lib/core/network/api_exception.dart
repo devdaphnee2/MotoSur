@@ -48,8 +48,9 @@ class ApiException implements Exception {
       );
     }
 
-    // 2) Impossible de joindre le serveur (API arrêtée, pas de réseau).
-    if (e.type == DioExceptionType.connectionError) {
+       // 2) AUCUNE réponse du serveur : API arrêtée, mauvaise adresse, pas de
+    //    réseau... (e.response == null veut dire "rien n'est revenu").
+    if (e.response == null) {
       return const ApiException(
         message: 'Impossible de joindre le serveur. '
             'Vérifiez votre connexion et réessayez.',

@@ -19,6 +19,7 @@ class AppColors {
   static const Color textPrimary = Color(0xFF1F2933); // texte courant
   static const Color textSecondary = Color(0xFF5B6470); // légendes, aides
   static const Color border = Color(0xFFC9D1DA); // bordures des champs
+  static const Color orange = Color(0xFFF26A1B); // boutons principaux (maquette)
 }
 
 /// Le thème global de l'application, appliqué dans main.dart.
@@ -65,8 +66,8 @@ class AppTheme {
       // hauteur 52 (facile à toucher d'une main), coins arrondis.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.yellow,
-          foregroundColor: AppColors.navy,
+          backgroundColor: AppColors.orange,
+          foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

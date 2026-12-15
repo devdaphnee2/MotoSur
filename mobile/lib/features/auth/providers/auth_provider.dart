@@ -127,8 +127,17 @@ class AuthProvider extends ChangeNotifier {
   // Connexion, profil, déconnexion
   // ------------------------------------------------------------------
 
-  Future<void> login({required String login, required String password}) async {
-    _setSession(await _repository.login(login: login, password: password));
+  Future<void> login({
+    required String login, 
+    required String password,
+    bool remember = true,
+    }) async {
+    _setSession(
+      await _repository.login(
+        login: login, 
+        password: password,
+        remember: remember,
+      ),);
   }
 
   /// Modifie le profil. Seuls les champs fournis sont envoyés.

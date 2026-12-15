@@ -88,16 +88,18 @@ class AuthRepository {
     return _saveSession(data);
   }
 
-  /// POST /api/auth/login : connexion par téléphone (ou e-mail).
+    /// POST /api/auth/login : connexion par téléphone (ou e-mail).
+  /// [remember] : garder la session après la fermeture de l'application.
   Future<UserModel> login({
     required String login,
     required String password,
+    bool remember = true,
   }) async {
     final data = await _api.post(
       '/auth/login',
       body: {'login': login, 'password': password, 'device_name': 'mobile'},
     );
-    return _saveSession(data);
+    return _saveSession(data, remember: remember);
   }
 
   /// Au démarrage de l'application : si un jeton est conservé, on demande
@@ -156,11 +158,11 @@ class AuthRepository {
       await _tokenStorage.clearToken();
     }
   }
-
-  /// Range le jeton reçu dans le coffre sécurisé et renvoie l'utilisateur.
-  Future<UserModel> _saveSession(dynamic data) async {
+  /// Range le jeton reçu (dans le coffre ou seulement en mémoire selon
+  /// [remember]) et renvoie l'utilisateur.
+  Future<UserModel> _saveSession(dynamic data, {bool remember = true}) async {
     final map = Map<String, dynamic>.from(data as Map);
-    await _tokenStorage.saveToken(map['token'] as String);
+    await _tokenStorage.saveToken(map['token'] as String, remember: remember);
     return UserModel.fromJson(Map<String, dynamic>.from(map['user'] as Map));
   }
 }
