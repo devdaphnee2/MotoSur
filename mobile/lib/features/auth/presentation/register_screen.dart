@@ -9,6 +9,7 @@ import 'package:motosur/core/theme/app_theme.dart';
 import 'package:motosur/features/auth/data/auth_repository.dart';
 import 'package:motosur/features/auth/models/region_model.dart';
 import 'package:motosur/features/auth/providers/auth_provider.dart';
+import 'package:motosur/shared/widgets/muted_text.dart';
 
 /// Écran de création de compte du client.
 class RegisterScreen extends StatefulWidget {
@@ -163,6 +164,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -193,7 +195,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: const Icon(
                       Icons.person_add_alt_1,
                       size: 36,
-                      color: AppColors.navy,
                     ),
                   ),
                 ),
@@ -204,10 +205,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                const MutedText(
                   'Rejoignez MotoSûr dès maintenant',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 24),
 

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:motosur/core/network/api_exception.dart';
 import 'package:motosur/core/theme/app_theme.dart';
 import 'package:motosur/features/auth/providers/auth_provider.dart';
+import 'package:motosur/shared/widgets/muted_text.dart';
 
 /// Écran de saisie du code reçu par SMS (6 chiffres).
 ///
@@ -160,7 +161,6 @@ class _OtpScreenState extends State<OtpScreen> {
                   child: const Icon(
                     Icons.sms_outlined,
                     size: 36,
-                    color: AppColors.navy,
                   ),
                 ),
               ),
@@ -171,10 +171,9 @@ class _OtpScreenState extends State<OtpScreen> {
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
-              Text(
+              MutedText(
                 'Un code à 6 chiffres a été envoyé par SMS au $phone.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 24),
 
@@ -186,7 +185,7 @@ class _OtpScreenState extends State<OtpScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: Theme.of(context).dividerColor),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -230,10 +229,10 @@ class _OtpScreenState extends State<OtpScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              const MutedText(
                 'Le code est valable 5 minutes.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                fontSize: 13,
               ),
               const SizedBox(height: 24),
 

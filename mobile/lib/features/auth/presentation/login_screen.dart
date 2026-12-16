@@ -7,6 +7,7 @@ import 'package:motosur/core/network/api_exception.dart';
 import 'package:motosur/core/router/app_router.dart';
 import 'package:motosur/core/theme/app_theme.dart';
 import 'package:motosur/features/auth/providers/auth_provider.dart';
+import 'package:motosur/shared/widgets/muted_text.dart';
 
 /// Écran de connexion du client (téléphone + mot de passe).
 class LoginScreen extends StatefulWidget {
@@ -118,6 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final hasCredentialsError = _credentialsError != null;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
@@ -148,10 +150,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                const MutedText(
                   'Connectez-vous à votre compte',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 24),
 
@@ -274,9 +275,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(child: Divider()),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
+                      child: MutedText(
                         'ou',
-                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
                     Expanded(child: Divider()),
