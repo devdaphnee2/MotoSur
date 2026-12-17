@@ -22,6 +22,9 @@ class AppConfig {
   /// Toutes les routes de l'API Laravel commencent par /api
   static const String apiPrefix = '/api';
 
+  /// Version affichée dans les paramètres (à garder égale à celle de pubspec.yaml).
+  static const String appVersion = '1.0.0';
+
   /// Temps maximum pour établir la connexion avec le serveur.
   static const Duration connectTimeout = Duration(seconds: 10);
 

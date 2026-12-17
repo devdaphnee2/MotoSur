@@ -48,8 +48,9 @@ class ApiException implements Exception {
       );
     }
 
-    // 2) Impossible de joindre le serveur (API arrêtée, pas de réseau).
-    if (e.type == DioExceptionType.connectionError) {
+       // 2) AUCUNE réponse du serveur : API arrêtée, mauvaise adresse, pas de
+    //    réseau... (e.response == null veut dire "rien n'est revenu").
+    if (e.response == null) {
       return const ApiException(
         message: 'Impossible de joindre le serveur. '
             'Vérifiez votre connexion et réessayez.',
@@ -118,4 +119,36 @@ class ApiException implements Exception {
   /// Ce qui s'affiche quand on écrit l'erreur dans un message ou un journal.
   @override
   String toString() => message;
+
+    /// Code métier renvoyé par Laravel dans errors.code (ex. "OTP_EXPIRED").
+  /// Permet à un écran de réagir précisément, sans dépendre du texte.
+  /// Renvoie null si l'erreur n'en contient pas.
+  String? get errorCode {
+    final code = errors?['code'];
+    return code is String ? code : null;
+  }
+
+    /// Premier message d'erreur de validation pour un champ précis.
+  /// Exemple : fieldError('phone') renvoie "Ce numéro est déjà utilisé."
+  /// Renvoie null si Laravel n'a rien signalé pour ce champ.
+  String? fieldError(String field) {
+    final value = errors?[field];
+    if (value is List && value.isNotEmpty) return value.first.toString();
+    if (value is String) return value;
+    return null;
+  }
+}
+
+
+/// Les codes métier envoyés par Laravel dans errors.code.
+/// On les regroupe ici pour ne jamais écrire le texte à la main dans un écran.
+class ApiErrorCode {
+  ApiErrorCode._();
+
+  static const String invalidCredentials = 'INVALID_CREDENTIALS'; // 401
+  static const String phoneNotVerified = 'PHONE_NOT_VERIFIED'; // 403
+  static const String accountSuspended = 'ACCOUNT_SUSPENDED'; // 403
+  static const String otpExpired = 'OTP_EXPIRED'; // 422
+  static const String otpInvalid = 'OTP_INVALID'; // 422
+  static const String otpLocked = 'OTP_LOCKED'; // 429
 }
