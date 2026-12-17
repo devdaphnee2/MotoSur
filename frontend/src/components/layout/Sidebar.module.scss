@@ -79,10 +79,18 @@
 }
 
 .brandIcon {
-  font-size: $font-size-2xl;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 
   @include xs {
-    font-size: $font-size-xl;
+    width: 32px;
+    height: 32px;
+  }
+
+  @include lg {
+    width: 48px;
+    height: 48px;
   }
 }
 

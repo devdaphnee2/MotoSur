@@ -44,6 +44,13 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
+      {/* Animation du motard en arrière-plan */}
+      <img 
+        src="/images/logo.svg" 
+        alt="Moto" 
+        className={styles.motoRider}
+      />
+      
       <div className={styles.card}>
         <div className={styles.brand}>
           <span className={styles.brandIcon}>🏍️</span>

@@ -125,3 +125,40 @@
     }
   }
 }
+
+// Animation du motard (désactivé sur HealthPage, déplacé sur LoginPage)
+// .motoRider {
+//   position: absolute;
+//   bottom: 0;
+//   scale: 0.4;
+//   pointer-events: none;
+//   animation: animateMoto 8s linear infinite;
+//   z-index: 1;
+
+//   @include xs {
+//     scale: 0.25;
+//   }
+
+//   @include md {
+//     scale: 0.35;
+//   }
+
+//   @include lg {
+//     scale: 0.4;
+//   }
+// }
+
+// @keyframes animateMoto {
+//   0% {
+//     transform: translateX(calc(100% + 100vw));
+//   }
+//   50% {
+//     transform: translateX(calc(-100% - 100vw));
+//   }
+//   50.01% {
+//     transform: translateX(calc(-100% - 100vw)) rotateY(180deg);
+//   }
+//   100% {
+//     transform: translateX(calc(100% + 100vw)) rotateY(180deg);
+//   }
+// }
