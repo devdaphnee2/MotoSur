@@ -5,7 +5,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: $background;
+  background: linear-gradient(135deg, 
+    lighten($secondary-color, 5%) 0%, 
+    $secondary-color 25%, 
+    darken($secondary-color, 10%) 50%,
+    $secondary-color 75%,
+    lighten($secondary-color, 5%) 100%
+  );
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
   padding: $spacing-md;
   position: relative;
   overflow: hidden;
@@ -17,16 +25,40 @@
   @include md {
     padding: $spacing-xl;
   }
+
+  // Overlay avec motif subtil
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 50%, rgba($primary-color, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba($primary-color, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+  }
+}
+
+@keyframes gradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .card {
-  background: $surface;
+  background: rgba($surface, 0.95);
+  backdrop-filter: blur(10px);
   border-radius: $radius-lg;
-  border: 1px solid $border;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   padding: $spacing-xl;
   width: 100%;
   max-width: 420px;
-  box-shadow: $shadow-md;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   position: relative;
   z-index: 10;
 
@@ -54,16 +86,21 @@
 }
 
 .brandIcon {
-  font-size: $font-size-3xl * 1.25;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
   display: block;
   margin-bottom: $spacing-sm;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
 
   @include xs {
-    font-size: $font-size-3xl;
+    width: 60px;
+    height: 60px;
   }
 
   @include md {
-    font-size: $font-size-3xl * 1.5;
+    width: 90px;
+    height: 90px;
   }
 }
 
@@ -212,7 +249,8 @@
   pointer-events: none;
   animation: animateMoto 10s linear infinite;
   z-index: 1;
-  opacity: 0.3;
+  opacity: 0.4;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
 
   @include xs {
     scale: 0.3;
@@ -229,15 +267,15 @@
 
 @keyframes animateMoto {
   0% {
-    transform: translateX(calc(100% + 100vw));
+    transform: translateX(-100%) scaleX(1);
+  }
+  49.99% {
+    transform: translateX(calc(100vw + 100%)) scaleX(1);
   }
   50% {
-    transform: translateX(calc(-100% - 100vw));
-  }
-  50.01% {
-    transform: translateX(calc(-100% - 100vw)) rotateY(180deg);
+    transform: translateX(calc(100vw + 100%)) scaleX(-1);
   }
   100% {
-    transform: translateX(calc(100% + 100vw)) rotateY(180deg);
+    transform: translateX(-100%) scaleX(-1);
   }
 }

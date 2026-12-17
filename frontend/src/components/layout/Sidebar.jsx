@@ -45,7 +45,7 @@ export default function Sidebar() {
         </button>
 
         <div className={styles.brand}>
-          <img src="/images/logo-moto.svg" alt="MotoSûr" className={styles.brandIcon} />
+          <img src="/images/motosur.png" alt="MotoSûr" className={styles.brandIcon} />
           <span className={styles.brandName}>MotoSûr</span>
         </div>
 
