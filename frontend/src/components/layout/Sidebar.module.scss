@@ -1,0 +1,207 @@
+@import '../../styles/variables';
+
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background-color: $secondary-color;
+  color: $surface;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+  box-shadow: $shadow-lg;
+
+  // Mobile: Sidebar cachée par défaut, overlay avec bouton toggle
+  @media (max-width: 767px) {
+    position: fixed;
+    top: 0;
+    left: -240px;
+    width: 240px;
+    height: 100vh;
+    transition: left 0.3s ease;
+    z-index: 1000;
+
+    &.open {
+      left: 0;
+    }
+  }
+
+  @include md {
+    position: sticky;
+    top: 0;
+    left: 0;
+  }
+
+  @include lg {
+    width: 260px;
+  }
+}
+
+// Overlay pour mobile quand sidebar est ouverte
+.overlay {
+  display: none;
+
+  @media (max-width: 767px) {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+
+    &.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-lg $spacing-md;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  @include xs {
+    padding: $spacing-md;
+  }
+
+  @include lg {
+    padding: $spacing-xl $spacing-lg;
+  }
+}
+
+.brandIcon {
+  font-size: $font-size-2xl;
+
+  @include xs {
+    font-size: $font-size-xl;
+  }
+}
+
+.brandName {
+  font-size: $font-size-xl;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  @include xs {
+    font-size: $font-size-lg;
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-md 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.navItem {
+  padding: $spacing-md;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: $font-size-base;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  position: relative;
+
+  @include xs {
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-sm;
+  }
+
+  @include lg {
+    padding: $spacing-md $spacing-lg;
+  }
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: $surface;
+  }
+
+  &.active {
+    background-color: rgba($primary-color, 0.2);
+    color: $primary-color;
+    font-weight: 600;
+    border-left: 3px solid $primary-color;
+  }
+}
+
+.icon {
+  font-size: $font-size-lg;
+  flex-shrink: 0;
+
+  @include xs {
+    font-size: $font-size-base;
+  }
+}
+
+// Bouton toggle pour mobile
+.mobileToggle {
+  display: none;
+
+  @media (max-width: 767px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: $spacing-md;
+    left: $spacing-md;
+    z-index: 1001;
+    width: 40px;
+    height: 40px;
+    background: $primary-color;
+    color: $surface;
+    border: none;
+    border-radius: $radius-md;
+    cursor: pointer;
+    box-shadow: $shadow-md;
+    font-size: $font-size-xl;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: $primary-dark;
+      transform: scale(1.05);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+.closeMobile {
+  display: none;
+
+  @media (max-width: 767px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: $spacing-md;
+    right: $spacing-md;
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    color: $surface;
+    border: none;
+    cursor: pointer;
+    font-size: $font-size-xl;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}

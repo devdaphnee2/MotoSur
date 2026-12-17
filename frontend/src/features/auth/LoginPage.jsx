@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { login } from './authService'
-import styles from './LoginPage.module.css'
+import styles from './LoginPage.module.scss'
 
 export default function LoginPage() {
   const { signIn } = useAuth()

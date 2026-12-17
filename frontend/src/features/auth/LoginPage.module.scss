@@ -1,0 +1,200 @@
+@import '../../styles/variables';
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $background;
+  padding: $spacing-md;
+
+  @include xs {
+    padding: $spacing-sm;
+  }
+
+  @include md {
+    padding: $spacing-xl;
+  }
+}
+
+.card {
+  background: $surface;
+  border-radius: $radius-lg;
+  border: 1px solid $border;
+  padding: $spacing-xl;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: $shadow-md;
+
+  @include xs {
+    padding: $spacing-lg;
+    border-radius: $radius-md;
+  }
+
+  @include sm {
+    padding: $spacing-xl * 1.2;
+  }
+
+  @include md {
+    padding: $spacing-xl * 1.5;
+  }
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: $spacing-xl;
+
+  @include xs {
+    margin-bottom: $spacing-lg;
+  }
+}
+
+.brandIcon {
+  font-size: $font-size-3xl * 1.25;
+  display: block;
+  margin-bottom: $spacing-sm;
+
+  @include xs {
+    font-size: $font-size-3xl;
+  }
+
+  @include md {
+    font-size: $font-size-3xl * 1.5;
+  }
+}
+
+.brandName {
+  font-size: $font-size-2xl;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0;
+
+  @include xs {
+    font-size: $font-size-xl;
+  }
+
+  @include md {
+    font-size: $font-size-2xl * 1.25;
+  }
+}
+
+.brandSub {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin: $spacing-xs 0 0;
+
+  @include xs {
+    font-size: $font-size-xs;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+
+  @include xs {
+    gap: $spacing-md;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.label {
+  font-size: $font-size-sm;
+  font-weight: 500;
+  color: $text-primary;
+
+  @include xs {
+    font-size: $font-size-xs;
+  }
+}
+
+.input {
+  padding: $spacing-sm $spacing-md;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  font-size: $font-size-base;
+  color: $text-primary;
+  transition: all 0.2s ease;
+  outline: none;
+  width: 100%;
+
+  @include xs {
+    padding: $spacing-xs $spacing-sm;
+    font-size: $font-size-sm;
+  }
+
+  &:focus {
+    border-color: $secondary-color;
+    box-shadow: 0 0 0 3px rgba($secondary-color, 0.15);
+  }
+
+  &::placeholder {
+    color: $text-secondary;
+    opacity: 0.6;
+  }
+}
+
+.error {
+  font-size: $font-size-sm;
+  color: $error;
+  background: lighten($error, 45%);
+  border: 1px solid lighten($error, 30%);
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+  margin: 0;
+  animation: shake 0.3s ease;
+
+  @include xs {
+    font-size: $font-size-xs;
+    padding: $spacing-xs $spacing-sm;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.button {
+  padding: $spacing-md;
+  background: $primary-color;
+  color: $surface;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-base;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+
+  @include xs {
+    padding: $spacing-sm;
+    font-size: $font-size-sm;
+  }
+
+  @include md {
+    padding: $spacing-md * 1.25;
+  }
+
+  &:hover:not(:disabled) {
+    background: $primary-dark;
+    transform: translateY(-1px);
+    box-shadow: $shadow-md;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

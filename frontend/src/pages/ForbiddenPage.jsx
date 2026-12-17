@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import styles from './ForbiddenPage.module.css'
+import styles from './ForbiddenPage.module.scss'
 
 export default function ForbiddenPage() {
   const navigate = useNavigate()

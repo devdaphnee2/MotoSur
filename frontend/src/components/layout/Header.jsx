@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthContext'
 import { logout } from '../../features/auth/authService'
-import styles from './Header.module.css'
+import styles from './Header.module.scss'
 
 export default function Header({ title = 'MotoSûr' }) {
   const { user, signOut } = useAuth()
@@ -30,7 +30,7 @@ export default function Header({ title = 'MotoSûr' }) {
             {user.roles?.[0] === 'super_admin' ? 'Super administrateur' : 'Administrateur'}
           </span>
           <button className={styles.logoutBtn} onClick={handleLogout}>
-            Déconnexion
+            <span>Déconnexion</span>
           </button>
         </div>
       )}

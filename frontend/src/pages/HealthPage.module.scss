@@ -1,0 +1,127 @@
+@import '../styles/variables';
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100%;
+  padding: $spacing-xl;
+
+  @include xs {
+    padding: $spacing-lg;
+  }
+
+  @include md {
+    padding: $spacing-2xl;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-xl;
+  border-radius: $radius-lg;
+  border: 2px solid $border;
+  background: $surface;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: $shadow-md;
+  animation: fadeIn 0.5s ease;
+
+  @include xs {
+    padding: $spacing-lg;
+    gap: $spacing-sm;
+  }
+
+  @include md {
+    padding: $spacing-2xl;
+    gap: $spacing-lg;
+  }
+
+  &.ok {
+    border-color: $success;
+    background: lighten($success, 50%);
+  }
+
+  &.error {
+    border-color: $error;
+    background: lighten($error, 45%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.icon {
+  font-size: $font-size-3xl * 1.5;
+  animation: bounce 1s ease infinite;
+
+  @include xs {
+    font-size: $font-size-3xl;
+  }
+
+  @include md {
+    font-size: $font-size-3xl * 2;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.message {
+  font-size: $font-size-lg;
+  color: $text-primary;
+  margin: 0;
+  font-weight: 600;
+
+  @include xs {
+    font-size: $font-size-base;
+  }
+
+  @include md {
+    font-size: $font-size-xl;
+  }
+}
+
+.hint {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin: 0;
+  line-height: 1.6;
+
+  @include xs {
+    font-size: $font-size-xs;
+  }
+
+  code {
+    background: lighten($border, 5%);
+    padding: $spacing-xs;
+    border-radius: $radius-sm;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9em;
+    white-space: nowrap;
+
+    @include xs {
+      display: inline-block;
+      word-break: break-all;
+      white-space: normal;
+    }
+  }
+}
