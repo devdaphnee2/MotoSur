@@ -1,28 +1,30 @@
 <?php
 
-namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\SyndicatResource;
-use App\Http\Responses\ApiResponse;
-use App\Models\Region;
-use App\Models\Syndicat;
-use OpenApi\Attributes as OA;
+use App\Http\Controllers\Api\Admin\SyndicatAdminController;
+use App\Http\Controllers\Api\SyndicatController;
+use Illuminate\Support\Facades\Route;
 
-class SyndicatController extends Controller
-{
-    #[OA\Get(path: '/api/regions/{id}/syndicats', summary: "Syndicats d'une région", tags: ['Syndicats'])]
-    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))]
-    #[OA\Response(response: 200, description: 'Liste des syndicats de la région')]
-    #[OA\Response(response: 404, description: 'Région introuvable')]
-    public function byRegion(Region $region)
-    {
-        // "Region $region" : Laravel retrouve la région à partir de l'id dans
-        // l'URL, et renvoie tout seul une erreur 404 si elle n'existe pas.
-        $syndicats = Syndicat::where('region_id', $region->id)
-            ->orderBy('name')
-            ->get();
+// PUBLIC : les syndicats d'une région (liste déroulante du formulaire conducteur).
+Route::get('regions/{region}/syndicats', [SyndicatController::class, 'byRegion']);
 
-        return ApiResponse::success(SyndicatResource::collection($syndicats)->resolve());
-    }
-}
+// ADMINISTRATION : il faut être connecté (auth:sanctum), PUIS avoir la permission.
+// Les permissions sont contrôlées ICI, côté serveur : l'interface web ne fait
+// que cacher les boutons.
+Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
+    // Consultation : administrateur et super administrateur.
+    Route::get('syndicats', [SyndicatAdminController::class, 'index'])
+        ->middleware('permission:syndicats.view');
+    Route::get('syndicats/{syndicat}', [SyndicatAdminController::class, 'show'])
+        ->middleware('permission:syndicats.view');
+
+    // Gestion : super administrateur seulement.
+    Route::post('syndicats', [SyndicatAdminController::class, 'store'])
+        ->middleware('permission:syndicats.manage');
+    Route::put('syndicats/{syndicat}', [SyndicatAdminController::class, 'update'])
+        ->middleware('permission:syndicats.manage');
+    Route::delete('syndicats/{syndicat}', [SyndicatAdminController::class, 'destroy'])
+        ->middleware('permission:syndicats.manage');
+    Route::put('syndicats/{syndicat}/president', [SyndicatAdminController::class, 'assignPresident'])
+        ->middleware('permission:syndicats.manage');
+});
