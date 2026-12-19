@@ -185,4 +185,30 @@ class SyndicatAdminTest extends TestCase
         $this->putJson("/api/admin/syndicats/{$syndicat->id}/president", ['user_id' => 99999])
             ->assertStatus(422);
     }
+
+        public function test_a_president_is_flagged_in_their_own_profile(): void
+    {
+        $this->actingAsRole('super_admin');
+        $syndicat = Syndicat::first();
+        $driver = $this->driver();
+
+        $this->putJson("/api/admin/syndicats/{$syndicat->id}/president", ['user_id' => $driver->id])->assertOk();
+
+        // Le conducteur consulte maintenant son propre profil.
+        Sanctum::actingAs($driver);
+        $this->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('data.is_president', true)
+            ->assertJsonPath('data.syndicat_id', $syndicat->id);
+    }
+
+    public function test_a_simple_driver_is_not_a_president(): void
+    {
+        Sanctum::actingAs($this->driver());
+
+        $this->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('data.is_president', false)
+            ->assertJsonPath('data.syndicat_id', null);
+    }
 }
