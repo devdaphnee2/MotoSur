@@ -9,9 +9,14 @@ export default function PresidentAssignModal({ syndicat, onClose }) {
   const queryClient = useQueryClient()
   const [userId, setUserId] = useState(syndicat.president?.id ?? '')
 
+  // Liste de conducteurs : seulement en simulation. Avec le vrai serveur,
+  // on saisit l'identifiant du conducteur (aucune route de liste pour l'instant).
+  const hasList = typeof syndicatService.candidates === 'function'
+
   const candidates = useQuery({
     queryKey: ['president-candidates', syndicat.id],
     queryFn: () => syndicatService.candidates(syndicat.id),
+    enabled: hasList,
   })
 
   const save = useMutation({
@@ -24,26 +29,34 @@ export default function PresidentAssignModal({ syndicat, onClose }) {
   })
 
   const error = candidates.error || save.error
+  const ready = !hasList || Boolean(candidates.data)
 
   return (
     <Modal title={`Président : ${syndicat.name}`} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
-        <label className={styles.field}>
-          Conducteur
-          <select value={userId} onChange={(e) => setUserId(e.target.value)}
-            disabled={!candidates.data}>
-            <option value="">Aucun président</option>
-            {candidates.data?.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.first_name} {d.last_name} ({d.phone})
-              </option>
-            ))}
-          </select>
-        </label>
+        {hasList ? (
+          <label className={styles.field}>
+            Conducteur
+            <select value={userId} onChange={(e) => setUserId(e.target.value)} disabled={!ready}>
+              <option value="">Aucun président</option>
+              {candidates.data?.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.first_name} {d.last_name} ({d.phone})
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label className={styles.field}>
+            Identifiant du conducteur (laisser vide pour retirer le président)
+            <input type="number" min="1" value={userId}
+              onChange={(e) => setUserId(e.target.value)} />
+          </label>
+        )}
         {error && <p className={styles.error}>{errorMessage(error)}</p>}
         <div className={styles.actions}>
           <button type="button" className={styles.secondary} onClick={onClose}>Annuler</button>
-          <button className={styles.button} disabled={!candidates.data || save.isPending}>
+          <button className={styles.button} disabled={!ready || save.isPending}>
             Enregistrer
           </button>
         </div>

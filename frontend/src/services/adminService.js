@@ -13,8 +13,8 @@ const api = {
   create: (values) => unwrap(apiClient.post(BASE, values)),
   update: (id, values) => unwrap(apiClient.put(`${BASE}/${id}`, values)),
   remove: (id) => unwrap(apiClient.delete(`${BASE}/${id}`)),
-  // À valider avec M2 : cette route n'est pas prévue dans le plan
-  candidates: (id) => unwrap(apiClient.get(`${BASE}/${id}/president-candidates`)),
+    // Pas de route de liste des conducteurs pour l'instant : À valider avec M2/M3.
+  candidates: null,
   setPresident: (id, userId) =>
     unwrap(apiClient.put(`${BASE}/${id}/president`, { user_id: userId })),
 }
