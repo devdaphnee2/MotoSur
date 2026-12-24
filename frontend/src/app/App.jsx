@@ -4,7 +4,7 @@ import { AuthProvider } from '../features/auth/AuthContext'
 import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
 import AppRoutes from './routes'
-import styles from './App.module.css'
+import styles from './App.module.scss'
 
 const queryClient = new QueryClient({
   defaultOptions: {

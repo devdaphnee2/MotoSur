@@ -2,11 +2,12 @@ import { Routes, Route } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
 import HealthPage from '../pages/HealthPage'
-import styles from './App.module.css'
+import ProtectedRoute from '../features/auth/ProtectedRoute'
+import SyndicatsPage from '../features/admin-management/SyndicatsPage'
+import styles from './App.module.scss'
 
 /**
  * Coquille des pages protégées : sidebar + header + contenu.
- * Les nouvelles pages s'ajoutent ici au fil des tâches.
  */
 export default function AppShell() {
   return (
@@ -17,7 +18,14 @@ export default function AppShell() {
         <main className={styles.content}>
           <Routes>
             <Route path="/" element={<HealthPage />} />
-            {/* Les routes des prochaines tâches s'ajoutent ici */}
+            <Route
+              path="/syndicats"
+              element={
+                <ProtectedRoute permission="syndicats.view">
+                  <SyndicatsPage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </main>
       </div>

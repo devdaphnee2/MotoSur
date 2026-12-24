@@ -1,3 +1,4 @@
+@use '../../styles/breakpoints' as *;
 .sidebar {
   width: 240px;
   min-height: 100vh;
@@ -58,4 +59,13 @@
   color: #63b3ed;
   font-weight: 600;
   border-left: 3px solid #63b3ed;
+}
+
+// Sur mobile, la barre latérale devient un menu horizontal en haut
+@include mobile {
+  .sidebar { width: 100%; min-height: 0; }
+  .brand { padding: 12px 16px; }
+  .nav { flex-direction: row; overflow-x: auto; padding: 0; }
+  .navItem { white-space: nowrap; padding: 10px 16px; }
+  .navItem.active { border-left: none; border-bottom: 3px solid #63b3ed; }
 }

@@ -1,3 +1,4 @@
+@use '../../styles/breakpoints' as *;
 .header {
   height: 60px;
   background-color: #fff;
@@ -50,4 +51,9 @@
 
 .logoutBtn:hover {
   background: #fff5f5;
+}
+
+@include mobile {
+  .header { padding: 0 12px; }
+  .userName, .role { display: none; }
 }
