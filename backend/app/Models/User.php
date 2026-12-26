@@ -45,6 +45,16 @@ class User extends Authenticatable
         return $this->hasOne(Syndicat::class, 'president_user_id');
     }
 
+    public function driver(): HasOne
+    {
+        return $this->hasOne(Driver::class);
+    }
+
+    public function driverApplication(): HasOne
+    {
+        return $this->hasOne(DriverApplication::class);
+    }
+
     /** Uniformise un numéro : supprime espaces et séparateurs, ajoute +237 aux numéros à 9 chiffres commençant par 6. */
     public static function normalizePhone(string $phone): string
     {
