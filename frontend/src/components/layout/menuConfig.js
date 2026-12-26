@@ -5,6 +5,7 @@
  */
 const menuConfig = [
   { label: 'Tableau de bord', path: '/', icon: '🏠', permission: null },
+  { label: 'Administrateurs', path: '/administrateurs', icon: '👤', permission: 'admins.manage' },
   { label: 'Syndicats', path: '/syndicats', icon: '🤝', permission: 'syndicats.view' },
 ]
 

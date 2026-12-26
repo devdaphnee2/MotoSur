@@ -3,6 +3,7 @@ import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
 import HealthPage from '../pages/HealthPage'
 import ProtectedRoute from '../features/auth/ProtectedRoute'
+import AdminsPage from '../features/admin-management/AdminsPage'
 import SyndicatsPage from '../features/admin-management/SyndicatsPage'
 import styles from './App.module.scss'
 
@@ -18,6 +19,14 @@ export default function AppShell() {
         <main className={styles.content}>
           <Routes>
             <Route path="/" element={<HealthPage />} />
+            <Route
+              path="/administrateurs"
+              element={
+                <ProtectedRoute permission="admins.manage">
+                  <AdminsPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/syndicats"
               element={

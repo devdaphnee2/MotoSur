@@ -134,3 +134,13 @@ $border: #e2e8f0;
   background: #fefcbf;
   border-radius: 6px;
 }
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.badgeOk { background: #c6f6d5; color: #22543d; }
+.badgeOff { background: #fed7d7; color: #742a2a; }
