@@ -4,7 +4,9 @@ import Header from '../components/layout/Header'
 import HealthPage from '../pages/HealthPage'
 import ProtectedRoute from '../features/auth/ProtectedRoute'
 import AdminsPage from '../features/admin-management/AdminsPage'
+import RolesPermissionsPage from '../features/admin-management/RolesPermissionsPage'
 import SyndicatsPage from '../features/admin-management/SyndicatsPage'
+import AuditLogsPage from '../features/audit/AuditLogsPage'
 import styles from './App.module.scss'
 
 /**
@@ -28,10 +30,26 @@ export default function AppShell() {
               }
             />
             <Route
+              path="/roles"
+              element={
+                <ProtectedRoute permission="roles.manage">
+                  <RolesPermissionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/syndicats"
               element={
                 <ProtectedRoute permission="syndicats.view">
                   <SyndicatsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/journal"
+              element={
+                <ProtectedRoute permission="audit.view">
+                  <AuditLogsPage />
                 </ProtectedRoute>
               }
             />

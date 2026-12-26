@@ -33,3 +33,19 @@ export const adminService = {
   setStatus: (id, status) => unwrap(apiClient.patch(`${ADMINS}/${id}/status`, { status })),
   remove: (id) => unwrap(apiClient.delete(`${ADMINS}/${id}`)),
 }
+
+// ---------- Rôles et permissions (T08) ----------
+const ADMIN = '/api/admin'
+
+export const rolesService = {
+  roles: () => unwrap(apiClient.get(`${ADMIN}/roles`)),
+  permissions: () => unwrap(apiClient.get(`${ADMIN}/permissions`)),
+  updatePermissions: (roleId, permissions) =>
+    unwrap(apiClient.put(`${ADMIN}/roles/${roleId}/permissions`, { permissions })),
+}
+
+// ---------- Journal d'audit (T08) ----------
+export const auditService = {
+  // Réponse paginée : { data: [...], current_page, last_page, total }
+  list: (params) => unwrap(apiClient.get(`${ADMIN}/audit-logs`, { params })),
+}

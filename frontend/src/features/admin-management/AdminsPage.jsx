@@ -6,9 +6,10 @@ import { errorMessage } from '../../components/common/apiErrors'
 import { adminService } from '../../services/adminService'
 import { useAuth } from '../auth/AuthContext'
 import styles from '../../components/common/admin.module.scss'
+import { ROLE_LABELS, STATUS_LABELS } from './labels'
 
-const ROLE_LABELS = { admin: 'Administrateur', super_admin: 'Super administrateur' }
-const STATUS_LABELS = { active: 'Actif', suspended: 'Suspendu', pending: 'En attente' }
+// const ROLE_LABELS = { admin: 'Administrateur', super_admin: 'Super administrateur' }
+// const STATUS_LABELS = { active: 'Actif', suspended: 'Suspendu', pending: 'En attente' }
 
 // 690000000 devient +237690000000 (le serveur compare le numéro tel qu'envoyé)
 function normalizePhone(phone) {
