@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -32,6 +33,26 @@ class User extends Authenticatable
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class);
+    }
+
+    /**
+     * Le syndicat que cet utilisateur préside, ou null.
+     * Le président n'est pas un rôle : c'est le syndicat qui pointe vers lui
+     * (colonne president_user_id). Un utilisateur préside au plus UN syndicat.
+     */
+    public function presidedSyndicat(): HasOne
+    {
+        return $this->hasOne(Syndicat::class, 'president_user_id');
+    }
+
+    public function driver(): HasOne
+    {
+        return $this->hasOne(Driver::class);
+    }
+
+    public function driverApplication(): HasOne
+    {
+        return $this->hasOne(DriverApplication::class);
     }
 
     /** Uniformise un numéro : supprime espaces et séparateurs, ajoute +237 aux numéros à 9 chiffres commençant par 6. */

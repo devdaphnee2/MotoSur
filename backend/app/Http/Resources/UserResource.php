@@ -20,9 +20,9 @@ class UserResource extends JsonResource
             'phone_verified' => (bool) $this->phone_verified_at,
             'roles' => $this->getRoleNames()->values(),
             'permissions' => $this->getAllPermissions()->pluck('name')->values(),
-            // À remplacer en T07 : le président se déduit du syndicat dont l'utilisateur est président.
-            'is_president' => false,
-            'syndicat_id' => null,
+            // Le président se déduit du syndicat dont l'utilisateur est président (T07).
+            'is_president' => $this->presidedSyndicat !== null,
+            'syndicat_id' => $this->presidedSyndicat?->id,
         ];
     }
 }
