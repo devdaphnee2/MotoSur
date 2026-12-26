@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\AssignPresidentRequest;
+use App\Http\Requests\SyndicatRequest;
+use App\Http\Resources\SyndicatAdminResource;
+use App\Http\Responses\ApiResponse;
+use App\Models\Syndicat;
+use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
+
+/** Gestion des syndicats par l'administration. Les permissions sont posées sur les routes. */
+class SyndicatAdminController extends Controller
+{
+    /** Relations chargées avec chaque syndicat. */
+    private const RELATIONS = ['region', 'president'];
+
+    #[OA\Get(path: '/api/admin/syndicats', summary: 'Lister les syndicats (administration)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Response(response: 200, description: 'Liste des syndicats avec leur président')]
+    #[OA\Response(response: 403, description: 'Permission syndicats.view manquante')]
+    public function index(): JsonResponse
+    {
+        $syndicats = Syndicat::with(self::RELATIONS)->orderBy('name')->get();
+
+        return ApiResponse::success(SyndicatAdminResource::collection($syndicats)->resolve());
+    }
+
+    #[OA\Get(path: '/api/admin/syndicats/{id}', summary: "Détail d'un syndicat", tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Response(response: 200, description: 'Syndicat')]
+    #[OA\Response(response: 404, description: 'Syndicat introuvable')]
+    public function show(Syndicat $syndicat): JsonResponse
+    {
+        return $this->respond($syndicat);
+    }
+
+    #[OA\Post(path: '/api/admin/syndicats', summary: 'Créer un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Response(response: 201, description: 'Syndicat créé')]
+    #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
+    #[OA\Response(response: 422, description: 'Données invalides')]
+    public function store(SyndicatRequest $request): JsonResponse
+    {
+        $syndicat = Syndicat::create($request->validated());
+
+        return $this->respond($syndicat, 'Syndicat créé.', 201);
+    }
+
+    #[OA\Put(path: '/api/admin/syndicats/{id}', summary: 'Modifier un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Response(response: 200, description: 'Syndicat modifié')]
+    #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
+    #[OA\Response(response: 422, description: 'Données invalides')]
+    public function update(SyndicatRequest $request, Syndicat $syndicat): JsonResponse
+    {
+        $syndicat->update($request->validated());
+
+        return $this->respond($syndicat, 'Syndicat modifié.');
+    }
+
+    #[OA\Delete(path: '/api/admin/syndicats/{id}', summary: 'Supprimer un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Response(response: 200, description: 'Syndicat supprimé')]
+    #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
+    public function destroy(Syndicat $syndicat): JsonResponse
+    {
+        $syndicat->delete();
+
+        return ApiResponse::success(null, 'Syndicat supprimé.');
+    }
+
+    #[OA\Put(path: '/api/admin/syndicats/{id}/president', summary: 'Désigner ou retirer le président (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Response(response: 200, description: 'Président désigné ou retiré')]
+    #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
+    #[OA\Response(response: 422, description: 'Utilisateur inconnu, non conducteur, ou déjà président ailleurs')]
+    public function assignPresident(AssignPresidentRequest $request, Syndicat $syndicat): JsonResponse
+    {
+        $userId = $request->validated('user_id');
+        $syndicat->update(['president_user_id' => $userId]);
+
+        return $this->respond(
+            $syndicat,
+            $userId === null ? 'Président retiré.' : 'Président désigné.'
+        );
+    }
+
+    /** Renvoie un syndicat avec sa région et son président, dans l'enveloppe JSON. */
+    private function respond(Syndicat $syndicat, string $message = 'OK', int $status = 200): JsonResponse
+    {
+        return ApiResponse::success(
+            SyndicatAdminResource::make($syndicat->load(self::RELATIONS))->resolve(),
+            $message,
+            $status
+        );
+    }
+}
