@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AssignPresidentRequest;
 use App\Http\Requests\SyndicatRequest;
 use App\Http\Resources\SyndicatAdminResource;
+use App\Services\AuditService;
+use Illuminate\Http\Request;
 use App\Http\Responses\ApiResponse;
 use App\Models\Syndicat;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +18,7 @@ class SyndicatAdminController extends Controller
 {
     /** Relations chargées avec chaque syndicat. */
     private const RELATIONS = ['region', 'president'];
+    public function __construct(private AuditService $audit) {}
 
     #[OA\Get(path: '/api/admin/syndicats', summary: 'Lister les syndicats (administration)', tags: ['Syndicats'], security: [['sanctum' => []]])]
     #[OA\Response(response: 200, description: 'Liste des syndicats avec leur président')]
@@ -39,9 +42,10 @@ class SyndicatAdminController extends Controller
     #[OA\Response(response: 201, description: 'Syndicat créé')]
     #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
     #[OA\Response(response: 422, description: 'Données invalides')]
-    public function store(SyndicatRequest $request): JsonResponse
+   public function store(SyndicatRequest $request): JsonResponse
     {
         $syndicat = Syndicat::create($request->validated());
+        $this->audit->log($request->user(), 'syndicat.created', $syndicat, $request->validated(), $request);
 
         return $this->respond($syndicat, 'Syndicat créé.', 201);
     }
@@ -53,6 +57,7 @@ class SyndicatAdminController extends Controller
     public function update(SyndicatRequest $request, Syndicat $syndicat): JsonResponse
     {
         $syndicat->update($request->validated());
+        $this->audit->log($request->user(), 'syndicat.updated', $syndicat, $request->validated(), $request);
 
         return $this->respond($syndicat, 'Syndicat modifié.');
     }
@@ -60,9 +65,13 @@ class SyndicatAdminController extends Controller
     #[OA\Delete(path: '/api/admin/syndicats/{id}', summary: 'Supprimer un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
     #[OA\Response(response: 200, description: 'Syndicat supprimé')]
     #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
-    public function destroy(Syndicat $syndicat): JsonResponse
+    public function destroy(Request $request,Syndicat $syndicat): JsonResponse
     {
         $syndicat->delete();
+        $this->audit->log($request->user(), 'syndicat.deleted', $syndicat, [
+            'name' => $syndicat->name,
+            'region_id' => $syndicat->region_id,
+        ], $request);
 
         return ApiResponse::success(null, 'Syndicat supprimé.');
     }
@@ -73,8 +82,17 @@ class SyndicatAdminController extends Controller
     #[OA\Response(response: 422, description: 'Utilisateur inconnu, non conducteur, ou déjà président ailleurs')]
     public function assignPresident(AssignPresidentRequest $request, Syndicat $syndicat): JsonResponse
     {
+        $previousId = $syndicat->president_user_id;
         $userId = $request->validated('user_id');
         $syndicat->update(['president_user_id' => $userId]);
+
+        $this->audit->log(
+            $request->user(),
+            $userId === null ? 'syndicat.president_removed' : 'syndicat.president_assigned',
+            $syndicat,
+            ['previous_user_id' => $previousId, 'user_id' => $userId],
+            $request
+        );
 
         return $this->respond(
             $syndicat,

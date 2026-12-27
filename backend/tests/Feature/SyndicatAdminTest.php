@@ -239,4 +239,26 @@ class SyndicatAdminTest extends TestCase
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['region_id']]);
     }
+
+    public function test_syndicat_actions_are_recorded_in_the_audit_log(): void
+    {
+        $admin = $this->actingAsRole('super_admin');
+        $syndicat = Syndicat::first();
+        $driver = $this->driver($syndicat->region_id);
+
+        $url = "/api/admin/syndicats/{$syndicat->id}";
+
+        $this->putJson($url, ['name' => 'Nom audité', 'region_id' => $syndicat->region_id])->assertOk();
+        $this->putJson("$url/president", ['user_id' => $driver->id])->assertOk();
+        $this->putJson("$url/president", ['user_id' => null])->assertOk();
+        $this->deleteJson($url)->assertOk();
+        $this->postJson('/api/admin/syndicats', ['name' => 'Recréé', 'region_id' => $syndicat->region_id])->assertCreated();
+
+        foreach (['updated', 'president_assigned', 'president_removed', 'deleted', 'created'] as $action) {
+            $this->assertDatabaseHas('audit_logs', [
+                'user_id' => $admin->id,
+                'action' => "syndicat.$action",
+            ]);
+        }
+    }
 }
