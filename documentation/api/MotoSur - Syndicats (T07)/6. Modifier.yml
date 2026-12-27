@@ -1,0 +1,24 @@
+info:
+  name: 6. Modifier
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{base_url}}/api/admin/syndicats/{{syndicat_id}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: '{"name": "Syndicat des moto-taxis - Littoral", "region_id": {{region_id}}}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

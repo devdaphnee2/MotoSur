@@ -1,0 +1,32 @@
+info:
+  name: 2. Connexion super administrateur (test)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/api/auth/login"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: '{"login": "superadmin@motosur.test", "password": "Password123!"}'
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "const d = res.getBody().data;\r
+
+        bru.setCollectionVar('token', d.token);\r
+
+        bru.setCollectionVar('region_id', d.user.region.id);"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
