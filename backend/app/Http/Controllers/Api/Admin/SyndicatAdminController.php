@@ -31,7 +31,10 @@ class SyndicatAdminController extends Controller
     }
 
     #[OA\Get(path: '/api/admin/syndicats/{id}', summary: "Détail d'un syndicat", tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1)]
     #[OA\Response(response: 200, description: 'Syndicat')]
+    #[OA\Response(response: 401, description: 'Non connecté')]
+    #[OA\Response(response: 403, description: 'Permission syndicats.view manquante')]
     #[OA\Response(response: 404, description: 'Syndicat introuvable')]
     public function show(Syndicat $syndicat): JsonResponse
     {
@@ -39,10 +42,15 @@ class SyndicatAdminController extends Controller
     }
 
     #[OA\Post(path: '/api/admin/syndicats', summary: 'Créer un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\RequestBody(required: true, content: new OA\JsonContent(required: ['name', 'region_id'], properties: [
+        new OA\Property(property: 'name', type: 'string', example: 'Syndicat des moto-taxis - Littoral'),
+        new OA\Property(property: 'region_id', type: 'integer', example: 5),
+    ]))]
     #[OA\Response(response: 201, description: 'Syndicat créé')]
+    #[OA\Response(response: 401, description: 'Non connecté')]
     #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
-    #[OA\Response(response: 422, description: 'Données invalides')]
-   public function store(SyndicatRequest $request): JsonResponse
+    #[OA\Response(response: 422, description: 'Données invalides ou région déjà pourvue')]
+    public function store(SyndicatRequest $request): JsonResponse
     {
         $syndicat = Syndicat::create($request->validated());
         $this->audit->log($request->user(), 'syndicat.created', $syndicat, $request->validated(), $request);
@@ -51,9 +59,16 @@ class SyndicatAdminController extends Controller
     }
 
     #[OA\Put(path: '/api/admin/syndicats/{id}', summary: 'Modifier un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1)]
+    #[OA\RequestBody(required: true, content: new OA\JsonContent(required: ['name', 'region_id'], properties: [
+        new OA\Property(property: 'name', type: 'string', example: 'Nouveau nom'),
+        new OA\Property(property: 'region_id', type: 'integer', example: 1),
+    ]))]
     #[OA\Response(response: 200, description: 'Syndicat modifié')]
+    #[OA\Response(response: 401, description: 'Non connecté')]
     #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
-    #[OA\Response(response: 422, description: 'Données invalides')]
+    #[OA\Response(response: 404, description: 'Syndicat introuvable')]
+    #[OA\Response(response: 422, description: 'Données invalides, ou changement de région avec un président')]
     public function update(SyndicatRequest $request, Syndicat $syndicat): JsonResponse
     {
         $syndicat->update($request->validated());
@@ -63,8 +78,11 @@ class SyndicatAdminController extends Controller
     }
 
     #[OA\Delete(path: '/api/admin/syndicats/{id}', summary: 'Supprimer un syndicat (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1)]
     #[OA\Response(response: 200, description: 'Syndicat supprimé')]
+    #[OA\Response(response: 401, description: 'Non connecté')]
     #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
+    #[OA\Response(response: 404, description: 'Syndicat introuvable')]
     public function destroy(Request $request,Syndicat $syndicat): JsonResponse
     {
         $syndicat->delete();
@@ -77,9 +95,15 @@ class SyndicatAdminController extends Controller
     }
 
     #[OA\Put(path: '/api/admin/syndicats/{id}/president', summary: 'Désigner ou retirer le président (super administrateur)', tags: ['Syndicats'], security: [['sanctum' => []]])]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1)]
+    #[OA\RequestBody(required: true, description: 'user_id = null pour retirer le président', content: new OA\JsonContent(required: ['user_id'], properties: [
+        new OA\Property(property: 'user_id', type: 'integer', nullable: true, example: 12),
+    ]))]
     #[OA\Response(response: 200, description: 'Président désigné ou retiré')]
+    #[OA\Response(response: 401, description: 'Non connecté')]
     #[OA\Response(response: 403, description: 'Permission syndicats.manage manquante')]
-    #[OA\Response(response: 422, description: 'Utilisateur inconnu, non conducteur, ou déjà président ailleurs')]
+    #[OA\Response(response: 404, description: 'Syndicat introuvable')]
+    #[OA\Response(response: 422, description: "Non conducteur, autre région, ou déjà président ailleurs")]
     public function assignPresident(AssignPresidentRequest $request, Syndicat $syndicat): JsonResponse
     {
         $previousId = $syndicat->president_user_id;
