@@ -26,6 +26,11 @@ class SyndicatRequest extends FormRequest
                 // Une région n'a qu'UN syndicat. À la modification, on ignore le
                 // syndicat lui-même, sinon il serait en conflit avec sa propre région.
                 Rule::unique('syndicats', 'region_id')->ignore($syndicat?->id),
+                function (string $attribute, mixed $value, \Closure $fail) use ($syndicat) {
+                    if ($syndicat?->president_user_id && (int) $value !== (int) $syndicat->region_id) {
+                        $fail('Retirez le président avant de changer la région.');
+                    }
+                },
             ],
         ];
     }
