@@ -12,6 +12,12 @@ const menuConfig = [
     icon: '🏠',
     permission: null,
   },
+  {
+    label: 'Candidatures',
+    path: '/applications',
+    icon: '📄',
+    permission: 'applications.view',
+  },
 ]
 
 export default menuConfig
