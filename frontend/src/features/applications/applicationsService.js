@@ -9,6 +9,8 @@ export const applicationsService = {
   list: ({ status, page }) =>
     apiClient.get(BASE, { params: { status: status || undefined, page } }).then(data),
 
+  history: (page) => apiClient.get(`${BASE}/history`, { params: { page } }).then(data),
+
   show: (id) => apiClient.get(`${BASE}/${id}`).then(data),
 
   // Le lien signé exige aussi le jeton : on télécharge le fichier avec apiClient

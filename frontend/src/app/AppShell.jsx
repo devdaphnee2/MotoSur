@@ -6,6 +6,7 @@ import ProtectedRoute from '../features/auth/ProtectedRoute'
 import ApplicationsListPage from '../features/applications/ApplicationsListPage'
 import ApplicationDetailPage from '../features/applications/ApplicationDetailPage'
 import styles from './App.module.css'
+import ApplicationHistoryPage from '../features/applications/ApplicationHistoryPage'
 
 /**
  * Coquille des pages protégées : sidebar + header + contenu.
@@ -33,6 +34,14 @@ export default function AppShell() {
               element={
                 <ProtectedRoute permission="applications.view">
                   <ApplicationDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/applications/history"
+              element={
+                <ProtectedRoute permission="applications.view">
+                  <ApplicationHistoryPage />
                 </ProtectedRoute>
               }
             />

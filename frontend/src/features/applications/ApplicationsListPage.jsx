@@ -26,6 +26,7 @@ export default function ApplicationsListPage() {
     <section className={styles.page}>
       <header className={styles.header}>
         <h1>Candidatures des conducteurs</h1>
+        <Link to="/applications/history">Historique des décisions →</Link>
       </header>
 
       <div className={styles.card}>
