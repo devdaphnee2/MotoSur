@@ -41,10 +41,11 @@ class DriverApplicationController extends Controller
         // Une décision administrative est définitive : le dossier accepté ne doit plus être modifié.
         abort_if(in_array($application->status, ['accepted'], true), 422, 'Une candidature acceptée ne peut plus être modifiée.');
         $application->fill($data);
-        $application->status = 'submitted';
+        $application->status = 'draft';
         $application->rejection_reason = null;
         $application->decided_by = null;
         $application->decided_at = null;
+        $application->submitted_at = null;
         $application->save();
 
         return ApiResponse::success(
@@ -64,7 +65,7 @@ class DriverApplicationController extends Controller
         if (! $application) {
             $application = DriverApplication::create([
                 'user_id' => $request->user()->id,
-                'status' => 'submitted',
+                'status' => 'draft',
             ]);
         }
         abort_if($application->status === 'accepted', 422, 'Une candidature acceptée ne peut plus être modifiée.');

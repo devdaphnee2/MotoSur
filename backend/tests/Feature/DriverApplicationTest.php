@@ -58,12 +58,24 @@ class DriverApplicationTest extends TestCase
             'vehicle_plate' => 'LT-1234',
         ])->assertOk();
 
+        $this->assertDatabaseHas('driver_applications', [
+            'user_id' => $driver->id,
+            'status' => 'draft',
+            'submitted_at' => null,
+        ]);
+
         foreach (['cni', 'license', 'registration'] as $type) {
             $this->postJson('/api/driver/application/documents', [
                 'type' => $type,
                 'document' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
             ])->assertCreated();
         }
+
+        $this->assertDatabaseHas('driver_applications', [
+            'user_id' => $driver->id,
+            'status' => 'draft',
+            'submitted_at' => null,
+        ]);
 
         $this->postJson('/api/driver/application/submit')
             ->assertOk()
@@ -86,9 +98,31 @@ class DriverApplicationTest extends TestCase
             'vehicle_plate' => 'LT-1234',
         ])->assertOk();
 
+        $this->assertDatabaseHas('driver_applications', [
+            'user_id' => $driver->id,
+            'status' => 'draft',
+        ]);
+
         $this->postJson('/api/driver/application/submit')
             ->assertUnprocessable()
             ->assertJsonPath('errors.missing_documents.0', 'cni');
+    }
+
+    public function test_uploading_first_document_creates_a_draft_application(): void
+    {
+        $driver = $this->createDriver();
+        Sanctum::actingAs($driver);
+
+        $this->postJson('/api/driver/application/documents', [
+            'type' => 'cni',
+            'document' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('driver_applications', [
+            'user_id' => $driver->id,
+            'status' => 'draft',
+            'submitted_at' => null,
+        ]);
     }
 
     public function test_document_rejects_wrong_type_and_oversized_file(): void
@@ -162,6 +196,14 @@ class DriverApplicationTest extends TestCase
             'vehicle_color' => 'Bleue',
             'vehicle_plate' => 'LT-1234',
         ]);
+
+        foreach (['cni', 'license', 'registration'] as $type) {
+            $this->postJson('/api/driver/application/documents', [
+                'type' => $type,
+                'document' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
+            ])->assertCreated();
+        }
+        $this->postJson('/api/driver/application/submit')->assertOk();
 
         $application = $driver->fresh()->driverApplication;
         $this->actingAsAdmin();
