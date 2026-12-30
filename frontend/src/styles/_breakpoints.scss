@@ -1,0 +1,6 @@
+// Point de rupture unique : téléphones et petites tablettes
+@mixin mobile {
+  @media (max-width: 768px) {
+    @content;
+  }
+}

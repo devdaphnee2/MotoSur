@@ -2,11 +2,15 @@ import { Routes, Route } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
 import HealthPage from '../pages/HealthPage'
-import styles from './App.module.css'
+import ProtectedRoute from '../features/auth/ProtectedRoute'
+import AdminsPage from '../features/admin-management/AdminsPage'
+import RolesPermissionsPage from '../features/admin-management/RolesPermissionsPage'
+import SyndicatsPage from '../features/admin-management/SyndicatsPage'
+import AuditLogsPage from '../features/audit/AuditLogsPage'
+import styles from './App.module.scss'
 
 /**
  * Coquille des pages protégées : sidebar + header + contenu.
- * Les nouvelles pages s'ajoutent ici au fil des tâches.
  */
 export default function AppShell() {
   return (
@@ -17,7 +21,38 @@ export default function AppShell() {
         <main className={styles.content}>
           <Routes>
             <Route path="/" element={<HealthPage />} />
-            {/* Les routes des prochaines tâches s'ajoutent ici */}
+            <Route
+              path="/administrateurs"
+              element={
+                <ProtectedRoute permission="admins.manage">
+                  <AdminsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/roles"
+              element={
+                <ProtectedRoute permission="roles.manage">
+                  <RolesPermissionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/syndicats"
+              element={
+                <ProtectedRoute permission="syndicats.view">
+                  <SyndicatsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/journal"
+              element={
+                <ProtectedRoute permission="audit.view">
+                  <AuditLogsPage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </main>
       </div>

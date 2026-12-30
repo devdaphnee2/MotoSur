@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { usePermissions } from '../../features/auth/usePermissions'
 import menuConfig from './menuConfig'
-import styles from './Sidebar.module.css'
+import styles from './Sidebar.module.scss'
 
 export default function Sidebar() {
   const { hasPermission } = usePermissions()
