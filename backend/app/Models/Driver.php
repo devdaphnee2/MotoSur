@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Driver extends Model
 {
@@ -38,5 +39,15 @@ class Driver extends Model
     public function vehicle(): HasOne
     {
         return $this->hasOne(Vehicle::class);
+    }
+
+    public function location(): HasOne
+    {
+        return $this->hasOne(DriverLocation::class);
+    }
+
+    public function locationHistory(): HasMany
+    {
+        return $this->hasMany(DriverLocationHistory::class);
     }
 }
