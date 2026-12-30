@@ -1,0 +1,29 @@
+info:
+  name: 10. Recréer
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{base_url}}/api/admin/syndicats"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: '{"name": "Syndicat des moto-taxis - Littoral", "region_id": {{region_id}}}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setCollectionVar('syndicat_id', res.getBody().data.id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

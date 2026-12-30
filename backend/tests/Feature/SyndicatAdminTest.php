@@ -33,9 +33,11 @@ class SyndicatAdminTest extends TestCase
     }
 
     /** Crée un conducteur (sans le connecter). */
-    private function driver(): User
+    private function driver(?int $regionId = null): User
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'region_id' => $regionId ?? Syndicat::first()->region_id,
+        ]);
         $user->assignRole('driver');
 
         return $user;
@@ -210,5 +212,53 @@ class SyndicatAdminTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.is_president', false)
             ->assertJsonPath('data.syndicat_id', null);
+    }
+
+    public function test_a_driver_from_another_region_cannot_be_president(): void
+    {
+        $this->actingAsRole('super_admin');
+        [$first, $second] = Syndicat::orderBy('id')->take(2)->get();
+        $driver = $this->driver($second->region_id);
+
+        $this->putJson("/api/admin/syndicats/{$first->id}/president", ['user_id' => $driver->id])
+         ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['user_id']]);
+
+        $this->assertNull($first->fresh()->president_user_id);
+    }
+
+    public function test_region_cannot_change_while_there_is_a_president(): void
+    {
+        $this->actingAsRole('super_admin');
+        [$first, $second] = Syndicat::orderBy('id')->take(2)->get();
+        $first->update(['president_user_id' => $this->driver($first->region_id)->id]);
+        $target = $second->region_id;
+        $second->delete(); // libère la région visée
+
+        $this->putJson("/api/admin/syndicats/{$first->id}", ['name' => $first->name, 'region_id' => $target])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['region_id']]);
+    }
+
+    public function test_syndicat_actions_are_recorded_in_the_audit_log(): void
+    {
+        $admin = $this->actingAsRole('super_admin');
+        $syndicat = Syndicat::first();
+        $driver = $this->driver($syndicat->region_id);
+
+        $url = "/api/admin/syndicats/{$syndicat->id}";
+
+        $this->putJson($url, ['name' => 'Nom audité', 'region_id' => $syndicat->region_id])->assertOk();
+        $this->putJson("$url/president", ['user_id' => $driver->id])->assertOk();
+        $this->putJson("$url/president", ['user_id' => null])->assertOk();
+        $this->deleteJson($url)->assertOk();
+        $this->postJson('/api/admin/syndicats', ['name' => 'Recréé', 'region_id' => $syndicat->region_id])->assertCreated();
+
+        foreach (['updated', 'president_assigned', 'president_removed', 'deleted', 'created'] as $action) {
+            $this->assertDatabaseHas('audit_logs', [
+                'user_id' => $admin->id,
+                'action' => "syndicat.$action",
+            ]);
+        }
     }
 }

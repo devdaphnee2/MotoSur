@@ -1,0 +1,274 @@
+{
+  "info": {
+    "name": "MotoSur - Syndicats (T07)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "region_id",
+      "value": ""
+    },
+    {
+      "key": "syndicat_id",
+      "value": ""
+    },
+    {
+      "key": "driver_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Connexion conducteur (test)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\": \"+237600000002\", \"password\": \"Password123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json().data;",
+              "pm.collectionVariables.set('driver_id', d.user.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Connexion super administrateur (test)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\": \"superadmin@motosur.test\", \"password\": \"Password123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json().data;",
+              "pm.collectionVariables.set('token', d.token);",
+              "pm.collectionVariables.set('region_id', d.user.region.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Syndicats de la région (public)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/regions/{{region_id}}/syndicats",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('syndicat_id', pm.response.json().data[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Liste (administration)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats"
+      }
+    },
+    {
+      "name": "5. Détail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats/{{syndicat_id}}"
+      }
+    },
+    {
+      "name": "6. Modifier",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats/{{syndicat_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Syndicat des moto-taxis - Littoral\", \"region_id\": {{region_id}}}"
+        }
+      }
+    },
+    {
+      "name": "7. Désigner le président",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats/{{syndicat_id}}/president",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\": {{driver_id}}}"
+        }
+      }
+    },
+    {
+      "name": "8. Retirer le président",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats/{{syndicat_id}}/president",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\": null}"
+        }
+      }
+    },
+    {
+      "name": "9. Supprimer",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats/{{syndicat_id}}"
+      }
+    },
+    {
+      "name": "10. Recréer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/syndicats",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Syndicat des moto-taxis - Littoral\", \"region_id\": {{region_id}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('syndicat_id', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

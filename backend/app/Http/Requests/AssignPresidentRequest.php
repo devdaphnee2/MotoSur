@@ -49,6 +49,11 @@ class AssignPresidentRequest extends FormRequest
 
                     if ($alreadyElsewhere) {
                         $fail('Ce conducteur préside déjà un autre syndicat.');
+                        return;
+                    }
+                    // Le président doit être de la même région que le syndicat.
+                    if ((int) $user->region_id !== (int) $this->route('syndicat')->region_id) {
+                        $fail('Le président doit être de la région du syndicat.');
                     }
                 },
             ],
