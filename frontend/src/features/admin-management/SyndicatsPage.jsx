@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Modal from '../../components/common/Modal'
+import PageHeader from '../../components/common/PageHeader'
+import Icon from '../../components/common/Icon'
 import { errorMessage } from '../../components/common/apiErrors'
 import PermissionGate from '../auth/PermissionGate'
 import { syndicatService, USE_MOCK } from '../../services/adminService'
@@ -86,58 +88,60 @@ export default function SyndicatsPage() {
 
   return (
     <section>
-      {USE_MOCK && <p className={styles.notice}>Simulation : ces données sont fictives.</p>}
-      <div className={styles.toolbar}>
-        <h2>Gestion des syndicats</h2>
+      <PageHeader title="Gestion des syndicats"
+        subtitle="Un syndicat par région, avec son président.">
         <PermissionGate permission="syndicats.manage">
-          <button className={styles.button}
+          <button className={styles.accent}
             onClick={() => setModal({ type: 'form', syndicat: {} })}>
-            Ajouter un syndicat
+            <Icon name="plus" /> Ajouter un syndicat
           </button>
         </PermissionGate>
-      </div>
+      </PageHeader>
 
-      {isPending && <p>Chargement…</p>}
+      {USE_MOCK && <p className={styles.notice}>Simulation : ces données sont fictives.</p>}
+
+      {isPending && <p className={styles.empty}>Chargement…</p>}
       {error && <p className={styles.error}>{errorMessage(error)}</p>}
-      {data?.length === 0 && <p>Aucun syndicat pour le moment.</p>}
+      {data?.length === 0 && <p className={styles.empty}>Aucun syndicat pour le moment.</p>}
 
       {data?.length > 0 && (
         <div className={styles.card}>
           <table className={styles.table}>
             <thead>
-              <tr><th>Syndicat</th><th>Région</th><th>Président</th><th></th></tr>
+              <tr><th>N°</th><th>Syndicat</th><th>Région</th><th>Président</th><th></th></tr>
             </thead>
             <tbody>
-  {data.map((s) => (
-    <tr key={s.id}>
-      <td data-label="Syndicat">{s.name}</td>
-      <td data-label="Région">{s.region?.name}</td>
-      <td data-label="Président">
-        {s.president
-          ? `${s.president.first_name} ${s.president.last_name}`
-          : 'Non désigné'}
-      </td>
-      <td>
-        <PermissionGate permission="syndicats.manage">
-          <div className={styles.actions}>
-            <button className={styles.secondary}
-              onClick={() => setModal({ type: 'president', syndicat: s })}>
-              Président
-            </button>
-            <button className={styles.secondary}
-              onClick={() => setModal({ type: 'form', syndicat: s })}>
-              Modifier
-            </button>
-            <button className={styles.danger}
-              onClick={() => setModal({ type: 'delete', syndicat: s })}>
-              Supprimer
-            </button>
-          </div>
-        </PermissionGate>
-      </td>
-    </tr>
-  ))}
-</tbody>
+              {data.map((s, index) => (
+                <tr key={s.id}>
+                  <td data-label="N°">{index + 1}</td>
+                  <td data-label="Syndicat">{s.name}</td>
+                  <td data-label="Région">{s.region?.name}</td>
+                  <td data-label="Président">
+                    {s.president
+                      ? `${s.president.first_name} ${s.president.last_name}`
+                      : 'Non désigné'}
+                  </td>
+                  <td>
+                    <PermissionGate permission="syndicats.manage">
+                      <div className={styles.actions}>
+                        <button className={`${styles.actionBtn} ${styles.actionEdit}`}
+                          onClick={() => setModal({ type: 'president', syndicat: s })}>
+                          <Icon name="user" /> Nommer le président
+                        </button>
+                        <button className={`${styles.actionBtn} ${styles.actionEdit}`}
+                          onClick={() => setModal({ type: 'form', syndicat: s })}>
+                          <Icon name="edit" /> Modifier
+                        </button>
+                        <button className={`${styles.actionBtn} ${styles.actionRemove}`}
+                          onClick={() => setModal({ type: 'delete', syndicat: s })}>
+                          <Icon name="trash" /> Supprimer
+                        </button>
+                      </div>
+                    </PermissionGate>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
       )}

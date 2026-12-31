@@ -7,6 +7,8 @@ import { adminService } from '../../services/adminService'
 import { useAuth } from '../auth/AuthContext'
 import styles from '../../components/common/admin.module.scss'
 import { ROLE_LABELS, STATUS_LABELS } from './labels'
+import PageHeader from '../../components/common/PageHeader'
+import Icon from '../../components/common/Icon'
 
 // const ROLE_LABELS = { admin: 'Administrateur', super_admin: 'Super administrateur' }
 // const STATUS_LABELS = { active: 'Actif', suspended: 'Suspendu', pending: 'En attente' }
@@ -161,36 +163,54 @@ function DeleteAdminModal({ admin, onClose }) {
   )
 }
 
+const STATUS_CLASS = {
+  active: styles.badgeOk,
+  suspended: styles.badgeWarn,
+}
+
 export default function AdminsPage() {
   const { user: me } = useAuth()
   // modal = { type: 'form' | 'status' | 'delete', admin }
   const [modal, setModal] = useState(null)
+  const [search, setSearch] = useState('')
   const close = () => setModal(null)
   const { data, error, isPending } = useQuery({
     queryKey: ['admins'],
     queryFn: adminService.list,
   })
 
+  const term = search.trim().toLowerCase()
+  const admins = (data ?? []).filter((a) =>
+    `${a.first_name} ${a.last_name} ${a.email ?? ''} ${a.phone ?? ''}`.toLowerCase().includes(term),
+  )
+
   return (
     <section>
-      <div className={styles.toolbar}>
-        <h2>Gestion des administrateurs</h2>
-        <button className={styles.button} onClick={() => setModal({ type: 'form', admin: {} })}>
-          Nouvel administrateur
+      <PageHeader title="Gestion des administrateurs"
+        subtitle="Créez les comptes de l'équipe et suspendez-les si besoin.">
+        <button className={styles.accent} onClick={() => setModal({ type: 'form', admin: {} })}>
+          <Icon name="plus" /> Nouvel administrateur
         </button>
+      </PageHeader>
+
+      <div className={styles.searchBar}>
+        <Icon name="search" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)}
+          placeholder="Rechercher un administrateur…" aria-label="Rechercher un administrateur" />
       </div>
 
-      {isPending && <p>Chargement…</p>}
+      {isPending && <p className={styles.empty}>Chargement…</p>}
       {error && <p className={styles.error}>{errorMessage(error)}</p>}
+      {data && admins.length === 0 && <p className={styles.empty}>Aucun administrateur trouvé.</p>}
 
-      {data?.length > 0 && (
+      {admins.length > 0 && (
         <div className={styles.card}>
           <table className={styles.table}>
             <thead>
               <tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th></th></tr>
             </thead>
             <tbody>
-              {data.map((a) => {
+              {admins.map((a) => {
                 const isMe = a.id === me?.id
                 return (
                   <tr key={a.id}>
@@ -198,25 +218,26 @@ export default function AdminsPage() {
                     <td data-label="E-mail">{a.email}</td>
                     <td data-label="Rôle">{a.roles.map((r) => ROLE_LABELS[r] ?? r).join(', ')}</td>
                     <td data-label="Statut">
-                      <span className={`${styles.badge} ${a.status === 'active' ? styles.badgeOk : styles.badgeOff}`}>
+                      <span className={`${styles.badge} ${STATUS_CLASS[a.status] ?? styles.badgeOff}`}>
                         {STATUS_LABELS[a.status] ?? a.status}
                       </span>
                     </td>
                     <td>
                       <div className={styles.actions}>
-                        <button className={styles.secondary}
+                        <button className={`${styles.actionBtn} ${styles.actionEdit}`}
                           onClick={() => setModal({ type: 'form', admin: a })}>
-                          Modifier
+                          <Icon name="edit" /> Modifier
                         </button>
                         {!isMe && (
                           <>
-                            <button className={styles.secondary}
+                            <button className={`${styles.actionBtn} ${styles.actionWarn}`}
                               onClick={() => setModal({ type: 'status', admin: a })}>
-                              {a.status === 'active' ? 'Suspendre' : 'Réactiver'}
+                              <Icon name={a.status === 'active' ? 'ban' : 'check'} />
+                              {a.status === 'active' ? ' Suspendre' : ' Réactiver'}
                             </button>
-                            <button className={styles.danger}
+                            <button className={`${styles.actionBtn} ${styles.actionRemove}`}
                               onClick={() => setModal({ type: 'delete', admin: a })}>
-                              Supprimer
+                              <Icon name="trash" /> Supprimer
                             </button>
                           </>
                         )}

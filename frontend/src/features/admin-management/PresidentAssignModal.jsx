@@ -30,13 +30,21 @@ export default function PresidentAssignModal({ syndicat, onClose }) {
 
   const error = candidates.error || save.error
   const ready = !hasList || Boolean(candidates.data)
+  const removing = userId === '' && Boolean(syndicat.president)
 
   return (
-    <Modal title={`Président : ${syndicat.name}`} onClose={onClose}>
+    <Modal title="Nomination d'un président" onClose={onClose}>
+      <div className={styles.infoLine}>
+        <span>Région</span><strong>{syndicat.region?.name}</strong>
+      </div>
+      <div className={styles.infoLine}>
+        <span>Syndicat</span><strong>{syndicat.name}</strong>
+      </div>
+
       <form onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
         {hasList ? (
           <label className={styles.field}>
-            Conducteur
+            Président
             <select value={userId} onChange={(e) => setUserId(e.target.value)} disabled={!ready}>
               <option value="">Aucun président</option>
               {candidates.data?.map((d) => (
@@ -56,8 +64,9 @@ export default function PresidentAssignModal({ syndicat, onClose }) {
         {error && <p className={styles.error}>{errorMessage(error)}</p>}
         <div className={styles.actions}>
           <button type="button" className={styles.secondary} onClick={onClose}>Annuler</button>
-          <button className={styles.button} disabled={!ready || save.isPending}>
-            Enregistrer
+          <button className={removing ? styles.danger : styles.button}
+            disabled={!ready || save.isPending}>
+            {removing ? 'Retirer le président' : 'Nommer'}
           </button>
         </div>
       </form>

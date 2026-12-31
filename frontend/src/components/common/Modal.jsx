@@ -11,8 +11,12 @@ export default function Modal({ title, onClose, children }) {
   return (
     <div className={styles.overlay}>
       <div className={styles.modal} role="dialog" aria-modal="true" aria-label={title}>
-        <h2>{title}</h2>
-        {children}
+        <div className={styles.modalHeader}>
+          <h2>{title}</h2>
+          <button type="button" className={styles.modalClose} onClick={onClose}
+            aria-label="Fermer">×</button>
+        </div>
+        <div className={styles.modalBody}>{children}</div>
       </div>
     </div>
   )

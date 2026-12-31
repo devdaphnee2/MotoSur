@@ -1,11 +1,26 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import PageHeader from '../../components/common/PageHeader'
 import { errorMessage } from '../../components/common/apiErrors'
 import { adminService, auditService, rolesService } from '../../services/adminService'
 import { ACTION_LABELS, ROLE_LABELS, actionLabel, detailLines } from '../admin-management/labels'
 import styles from '../../components/common/admin.module.scss'
 
 const EMPTY = { action: '', from: '', to: '' }
+
+// Date au format aaaa-mm-jj (heure locale), « offset » jours en arrière
+const isoDay = (offset = 0) => {
+  const d = new Date()
+  d.setDate(d.getDate() - offset)
+  return d.toLocaleDateString('sv-SE')
+}
+
+const PERIODS = [
+  { id: 'all', label: 'Tout', range: () => ({ from: '', to: '' }) },
+  { id: 'today', label: "Aujourd'hui", range: () => ({ from: isoDay(0), to: isoDay(0) }) },
+  { id: '7', label: '7 jours', range: () => ({ from: isoDay(6), to: isoDay(0) }) },
+  { id: '30', label: '30 jours', range: () => ({ from: isoDay(29), to: isoDay(0) }) },
+]
 
 export default function AuditLogsPage() {
   const [form, setForm] = useState(EMPTY)       // ce que l'utilisateur tape
@@ -47,6 +62,18 @@ export default function AuditLogsPage() {
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
 
+  const activePeriod = PERIODS.find((p) => {
+    const r = p.range()
+    return r.from === filters.from && r.to === filters.to
+  })?.id
+
+  function pickPeriod(period) {
+    const range = period.range()
+    setForm({ ...form, ...range })
+    setFilters({ ...filters, ...range })
+    setPage(1)
+  }
+
   function apply(e) {
     e.preventDefault()
     setPage(1)
@@ -63,8 +90,17 @@ export default function AuditLogsPage() {
 
   return (
     <section>
-      <div className={styles.toolbar}>
-        <h2>Journal d'audit</h2>
+      <PageHeader title="Journal d'audit"
+        subtitle="L'historique des actions sensibles faites par les administrateurs." />
+
+      <div className={styles.tabs}>
+        {PERIODS.map((p) => (
+          <button key={p.id} type="button"
+            className={`${styles.tab} ${activePeriod === p.id ? styles.tabActive : ''}`}
+            onClick={() => pickPeriod(p)}>
+            {p.label}
+          </button>
+        ))}
       </div>
 
       <form className={styles.filters} onSubmit={apply}>
@@ -91,9 +127,9 @@ export default function AuditLogsPage() {
         </div>
       </form>
 
-      {isPending && <p>Chargement…</p>}
+      {isPending && <p className={styles.empty}>Chargement…</p>}
       {error && <p className={styles.error}>{errorMessage(error)}</p>}
-      {data && logs.length === 0 && <p>Aucune entrée pour ces filtres.</p>}
+      {data && logs.length === 0 && <p className={styles.empty}>Aucune entrée pour ces filtres.</p>}
 
       {logs.length > 0 && (
         <>
