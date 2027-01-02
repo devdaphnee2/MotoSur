@@ -2,7 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
 import HealthPage from '../pages/HealthPage'
-import styles from './App.module.css'
+import styles from './App.module.scss'
 
 /**
  * Coquille des pages protégées : sidebar + header + contenu.

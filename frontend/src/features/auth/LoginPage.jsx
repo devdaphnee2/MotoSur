@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { login } from './authService'
-import styles from './LoginPage.module.css'
+import styles from './LoginPage.module.scss'
 
 export default function LoginPage() {
   const { signIn } = useAuth()
@@ -44,9 +44,16 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
+      {/* Animation du motard en arrière-plan */}
+      <img 
+        src="/images/motosur.png" 
+        alt="Moto" 
+        className={styles.motoRider}
+      />
+      
       <div className={styles.card}>
         <div className={styles.brand}>
-          <span className={styles.brandIcon}>🏍️</span>
+          <img src="/images/motosur.png" alt="MotoSûr" className={styles.brandIcon} />
           <h1 className={styles.brandName}>MotoSûr</h1>
           <p className={styles.brandSub}>Espace administration</p>
         </div>

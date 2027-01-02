@@ -1,0 +1,43 @@
+@import '../styles/variables';
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: $background;
+  position: relative;
+
+  // Mobile: Sidebar en overlay
+  @media (max-width: 767px) {
+    flex-direction: column;
+  }
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+
+  @include md {
+    margin-left: 0; // La sidebar gère sa propre largeur
+  }
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-lg;
+
+  @include xs {
+    padding: $spacing-md;
+  }
+
+  @include md {
+    padding: $spacing-xl;
+  }
+
+  @include lg {
+    padding: $spacing-2xl;
+  }
+}

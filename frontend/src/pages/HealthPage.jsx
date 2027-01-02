@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { checkHealth } from '../services/healthService'
-import styles from './HealthPage.module.css'
+import styles from './HealthPage.module.scss'
 
 export default function HealthPage() {
   const [status, setStatus] = useState('loading') // 'loading' | 'ok' | 'error'

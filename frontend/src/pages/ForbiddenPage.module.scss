@@ -1,0 +1,118 @@
+@import '../styles/variables';
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $background;
+  padding: $spacing-lg;
+
+  @include xs {
+    padding: $spacing-md;
+  }
+}
+
+.card {
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  padding: $spacing-xl;
+
+  @include xs {
+    padding: $spacing-lg;
+  }
+}
+
+.code {
+  display: block;
+  font-size: 5rem;
+  font-weight: 800;
+  color: lighten($border, 5%);
+  line-height: 1;
+  margin-bottom: $spacing-lg;
+  animation: fadeIn 0.5s ease;
+
+  @include xs {
+    font-size: 3.5rem;
+    margin-bottom: $spacing-md;
+  }
+
+  @include md {
+    font-size: 6rem;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.title {
+  font-size: $font-size-2xl;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0 0 $spacing-md;
+
+  @include xs {
+    font-size: $font-size-xl;
+  }
+
+  @include md {
+    font-size: $font-size-2xl * 1.25;
+  }
+}
+
+.message {
+  font-size: $font-size-base;
+  color: $text-secondary;
+  margin: 0 0 $spacing-xl;
+  line-height: 1.6;
+
+  @include xs {
+    font-size: $font-size-sm;
+    margin: 0 0 $spacing-lg;
+  }
+}
+
+.button {
+  padding: $spacing-sm $spacing-xl;
+  background: $primary-color;
+  color: $surface;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-base;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+
+  @include xs {
+    padding: $spacing-xs $spacing-lg;
+    font-size: $font-size-sm;
+    width: 100%;
+    justify-content: center;
+  }
+
+  @include md {
+    padding: $spacing-md $spacing-2xl;
+  }
+
+  &:hover {
+    background: $primary-dark;
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
