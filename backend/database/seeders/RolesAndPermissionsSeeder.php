@@ -43,8 +43,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'alerts.view', 'alerts.handle',
             'complaints.view', 'complaints.handle',
             'rides.view', 'clients.view', 'drivers.view',
-            'ratings.view', 'stats.view', 'observations.create',
-            // 'payments.view' : droit de l'administrateur sur les paiements À valider par l'équipe.
+            'ratings.view', 'payments.view', 'stats.view', 'observations.create',
         ]);
 
         // Super administrateur : toutes les permissions. À relancer quand une tâche ajoute des permissions.
